@@ -62,6 +62,7 @@ kotlin {
 
     mingwX64()
     macosArm64()
+    macosX64()
 
     if (linuxTargetEnabled) {
         linuxX64()
