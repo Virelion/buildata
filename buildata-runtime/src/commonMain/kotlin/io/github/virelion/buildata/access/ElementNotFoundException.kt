@@ -24,16 +24,14 @@ class ElementNotFoundException(
      * Path processed before element was not found
      */
     val pathProcessed: RecordedPath,
-
     /**
      * Last element processed
      */
     val lastItemProcessed: Any?,
-
     /**
      * Path identifier of element that was not found
      */
-    val lastProcessedPathIdentifier: PathIdentifier
+    val lastProcessedPathIdentifier: PathIdentifier,
 ) : RuntimeException(
-    "On $pathProcessed cannot $lastProcessedPathIdentifier access on $lastItemProcessed"
-)
+        "On $pathProcessed cannot $lastProcessedPathIdentifier access on $lastItemProcessed",
+    )

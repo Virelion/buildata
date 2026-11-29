@@ -27,21 +27,19 @@ import io.github.virelion.buildata.ksp.path.PathPropertyWrapperTemplate
 
 internal class KSClassDeclarationProcessor(
     val logger: KSPLogger,
-    val annotatedClasses: AnnotatedClasses
+    val annotatedClasses: AnnotatedClasses,
 ) {
     fun processAccessorClasses(ksClassDeclaration: KSClassDeclaration): AccessorExtensionsTemplate {
         ksClassDeclaration.apply {
             return AccessorExtensionsTemplate(
                 source = ksClassDeclaration.containingFile!!,
                 pkg = this.packageName.asString(),
-                originalName = this.simpleName.getShortName()
+                originalName = this.simpleName.getShortName(),
             )
         }
     }
 
-    fun processBuilderClasses(
-        ksClassDeclaration: KSClassDeclaration
-    ): BuilderClassTemplate {
+    fun processBuilderClasses(ksClassDeclaration: KSClassDeclaration): BuilderClassTemplate {
         ksClassDeclaration.apply {
             if (Modifier.DATA !in this.modifiers) {
                 error("Cannot add create builder for non data class", this)
@@ -50,14 +48,12 @@ internal class KSClassDeclarationProcessor(
                 source = ksClassDeclaration.containingFile!!,
                 pkg = this.packageName.asString(),
                 originalName = this.simpleName.getShortName(),
-                properties = getClassProperties()
+                properties = getClassProperties(),
             )
         }
     }
 
-    fun processPathWrapperClasses(
-        ksClassDeclaration: KSClassDeclaration
-    ): PathPropertyWrapperTemplate {
+    fun processPathWrapperClasses(ksClassDeclaration: KSClassDeclaration): PathPropertyWrapperTemplate {
         ksClassDeclaration.apply {
             if (Modifier.DATA !in this.modifiers) {
                 error("Cannot add create builder for non data class", this)
@@ -66,13 +62,13 @@ internal class KSClassDeclarationProcessor(
                 source = ksClassDeclaration.containingFile!!,
                 pkg = this.packageName.asString(),
                 originalName = this.simpleName.getShortName(),
-                properties = getClassProperties()
+                properties = getClassProperties(),
             )
         }
     }
 
-    fun KSClassDeclaration.getClassProperties(): List<ClassProperty> {
-        return requireNotNull(primaryConstructor, this) { "$printableFqName needs to have primary constructor to be @Buildable" }
+    fun KSClassDeclaration.getClassProperties(): List<ClassProperty> =
+        requireNotNull(primaryConstructor, this) { "$printableFqName needs to have primary constructor to be @Buildable" }
             .parameters
             .filter { it.isVar || it.isVal }
             .map { parameter ->
@@ -86,17 +82,21 @@ internal class KSClassDeclarationProcessor(
                     buildable = (type.classFQName() in annotatedClasses.buildable),
                     pathReflection = (type.classFQName() in annotatedClasses.pathReflection),
                     classProp,
-                    parameter
+                    parameter,
                 )
             }
-    }
 
-    fun error(message: String, ksNode: KSNode): Nothing {
+    fun error(
+        message: String,
+        ksNode: KSNode,
+    ): Nothing {
         logger.error(message, ksNode)
         throw BuildataCodegenException(message)
     }
 
-    fun <T : Any> requireNotNull(value: T?, ksNode: KSNode, message: () -> String): T {
-        return value ?: error(message.invoke(), ksNode)
-    }
+    fun <T : Any> requireNotNull(
+        value: T?,
+        ksNode: KSNode,
+        message: () -> String,
+    ): T = value ?: error(message.invoke(), ksNode)
 }

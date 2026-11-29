@@ -25,20 +25,27 @@ import io.github.virelion.buildata.path.StringNamePathIdentifier
 /**
  * Marker for code-generated class dynamic elements access.
  */
-class DynamicAccessor(private val builder: Builder<*>) {
+class DynamicAccessor(
+    private val builder: Builder<*>,
+) {
     @Throws(ElementNotFoundException::class)
-    operator fun <R> get(path: String): R? {
-        return get(*RecordedPath.Parser.parse(path).path.toTypedArray())
-    }
+    operator fun <R> get(path: String): R? =
+        get(
+            *RecordedPath.Parser
+                .parse(path)
+                .path
+                .toTypedArray(),
+        )
 
     @Throws(ElementNotFoundException::class)
     operator fun <R> get(vararg path: PathIdentifier): R? {
         if (path.isEmpty()) return builder.build() as R
 
-        val element: PathAccessProcessingAccumulator = path
-            .fold(PathAccessProcessingAccumulator(builder, listOf())) { acc, pathIdentifier ->
-                resolvePathIdentifier(pathIdentifier, acc)
-            }
+        val element: PathAccessProcessingAccumulator =
+            path
+                .fold(PathAccessProcessingAccumulator(builder, listOf())) { acc, pathIdentifier ->
+                    resolvePathIdentifier(pathIdentifier, acc)
+                }
 
         if (element.item is Builder<*>) {
             return element.item.build() as R
@@ -49,27 +56,28 @@ class DynamicAccessor(private val builder: Builder<*>) {
 
     private data class PathAccessProcessingAccumulator(
         val item: Any?,
-        val pathProcessed: List<PathIdentifier>
+        val pathProcessed: List<PathIdentifier>,
     )
 
     private fun resolvePathIdentifier(
         pathElement: PathIdentifier,
-        acc: PathAccessProcessingAccumulator
-    ): PathAccessProcessingAccumulator {
-        return try {
+        acc: PathAccessProcessingAccumulator,
+    ): PathAccessProcessingAccumulator =
+        try {
             when (pathElement) {
                 is IntIndexPathIdentifier -> resolveIntIndexPathIdentifier(pathElement, acc)
                 is StringIndexPathIdentifier -> resolveStringIndexPathIdentifier(pathElement, acc)
                 is StringNamePathIdentifier -> resolveStringNamePathIdentifier(pathElement, acc)
             }
-        } catch (e: Exception) { handleException(e, pathElement, acc) }
-    }
+        } catch (e: Exception) {
+            handleException(e, pathElement, acc)
+        }
 
     private fun resolveIntIndexPathIdentifier(
         pathElement: IntIndexPathIdentifier,
-        acc: PathAccessProcessingAccumulator
-    ): PathAccessProcessingAccumulator {
-        return when (acc.item) {
+        acc: PathAccessProcessingAccumulator,
+    ): PathAccessProcessingAccumulator =
+        when (acc.item) {
             is List<*> -> {
                 // additional check for KotlinJS
                 if (pathElement.index >= acc.item.size) throw IndexOutOfBoundsException()
@@ -88,16 +96,15 @@ class DynamicAccessor(private val builder: Builder<*>) {
             else -> throw ElementNotFoundException(
                 pathProcessed = RecordedPath(acc.pathProcessed),
                 lastItemProcessed = acc.item,
-                lastProcessedPathIdentifier = pathElement
+                lastProcessedPathIdentifier = pathElement,
             )
         }.let { PathAccessProcessingAccumulator(it, acc.pathProcessed + pathElement) }
-    }
 
     private fun resolveStringIndexPathIdentifier(
         pathElement: StringIndexPathIdentifier,
-        acc: PathAccessProcessingAccumulator
-    ): PathAccessProcessingAccumulator {
-        return when (acc.item) {
+        acc: PathAccessProcessingAccumulator,
+    ): PathAccessProcessingAccumulator =
+        when (acc.item) {
             is Map<*, *> -> {
                 if (pathElement.index !in acc.item) throw IndexOutOfBoundsException()
                 acc.item[pathElement.index]
@@ -106,43 +113,44 @@ class DynamicAccessor(private val builder: Builder<*>) {
             else -> throw ElementNotFoundException(
                 pathProcessed = RecordedPath(acc.pathProcessed),
                 lastItemProcessed = acc.item,
-                lastProcessedPathIdentifier = pathElement
+                lastProcessedPathIdentifier = pathElement,
             )
         }.let { PathAccessProcessingAccumulator(it, acc.pathProcessed + pathElement) }
-    }
 
     private fun resolveStringNamePathIdentifier(
         pathElement: StringNamePathIdentifier,
-        acc: PathAccessProcessingAccumulator
+        acc: PathAccessProcessingAccumulator,
     ): PathAccessProcessingAccumulator {
         if (acc.item !is StringAccessible) {
             throw ElementNotFoundException(
                 pathProcessed = RecordedPath(acc.pathProcessed),
                 lastItemProcessed = acc.item,
-                lastProcessedPathIdentifier = pathElement
+                lastProcessedPathIdentifier = pathElement,
             )
         }
-        return acc.item.accessElement(pathElement.name)
+        return acc.item
+            .accessElement(pathElement.name)
             .let { PathAccessProcessingAccumulator(it, acc.pathProcessed + pathElement) }
     }
 
     private fun handleException(
         e: Exception,
         pathElement: PathIdentifier,
-        acc: PathAccessProcessingAccumulator
+        acc: PathAccessProcessingAccumulator,
     ): Nothing {
         when (e) {
             is MissingPropertyException, is IndexOutOfBoundsException -> {
-                val item = if (acc.item is Builder<*>) {
-                    acc.item.build()
-                } else {
-                    acc.item
-                }
+                val item =
+                    if (acc.item is Builder<*>) {
+                        acc.item.build()
+                    } else {
+                        acc.item
+                    }
 
                 throw ElementNotFoundException(
                     pathProcessed = RecordedPath(acc.pathProcessed),
                     lastItemProcessed = item,
-                    lastProcessedPathIdentifier = pathElement
+                    lastProcessedPathIdentifier = pathElement,
                 )
             }
             else -> throw e

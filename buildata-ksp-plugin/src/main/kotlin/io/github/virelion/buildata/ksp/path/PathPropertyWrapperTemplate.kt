@@ -35,20 +35,21 @@ class PathPropertyWrapperTemplate(
     override val source: KSFile,
     override val pkg: String,
     val originalName: String,
-    val properties: List<ClassProperty>
+    val properties: List<ClassProperty>,
 ) : GeneratedFileTemplate {
     companion object {
-        val imports: List<String> = listOf(
-            "io.github.virelion.buildata.path.*",
-            "kotlin.reflect.KClass"
-        ).sorted()
+        val imports: List<String> =
+            listOf(
+                "io.github.virelion.buildata.path.*",
+                "kotlin.reflect.KClass",
+            ).sorted()
     }
 
     override val name: String = "${originalName}_PathReflectionWrapper"
     private val nullableWrapperName: String = "${originalName}_NullablePathReflectionWrapper"
 
-    override fun generateCode(codeBuilder: CodeBuilder): String {
-        return codeBuilder.build {
+    override fun generateCode(codeBuilder: CodeBuilder): String =
+        codeBuilder.build {
             appendln("package $pkg")
             emptyLine()
             imports.forEach {
@@ -64,24 +65,24 @@ class PathPropertyWrapperTemplate(
             createExtensionPathMethod()
             emptyLine()
         }
-    }
 
     private fun CodeBuilder.createPathReflectionWrapperClass(nullable: Boolean) {
         val nId = nullableIdentifier(nullable)
-        val className = if (nullable) {
-            nullableWrapperName
-        } else {
-            name
-        }
+        val className =
+            if (nullable) {
+                nullableWrapperName
+            } else {
+                name
+            }
         appendDocumentation(
             """
-                Implementation of [io.github.virelion.buildata.path.PathReflectionWrapper] for${if (!nullable) " not" else ""} nullable item of [$pkg.$originalName]
-            """.trimIndent()
+            Implementation of [io.github.virelion.buildata.path.PathReflectionWrapper] for${if (!nullable) " not" else ""} nullable item of [$pkg.$originalName]
+            """.trimIndent(),
         )
         indentBlock(
             "class $className",
             enclosingCharacter = "(",
-            sufix = " : PathReflectionWrapper<$originalName$nId> {"
+            sufix = " : PathReflectionWrapper<$originalName$nId> {",
         ) {
             appendln("private val __value: $originalName$nId,")
             appendln("private val __path: RecordedPath")
@@ -96,7 +97,10 @@ class PathPropertyWrapperTemplate(
         appendln("}")
     }
 
-    private fun CodeBuilder.createPropertyEntry(classProperty: ClassProperty, nullable: Boolean) {
+    private fun CodeBuilder.createPropertyEntry(
+        classProperty: ClassProperty,
+        nullable: Boolean,
+    ) {
         if (classProperty.type.isList()) {
             createCollectionPropertyEntry(classProperty, nullable, CollectionType.LIST)
             return
@@ -109,18 +113,19 @@ class PathPropertyWrapperTemplate(
         val nId = nullableIdentifier(nullable)
         val wrapperFQName = getWrapperFQName(classProperty.type, nullable)
 
-        val wrapperType = if (classProperty.type.isScalar()) {
-            wrapperFQName + "<${classProperty.type.typeFQName()}$nId>"
-        } else {
-            if (!classProperty.pathReflection) {
-                throw BuildataCodegenException(
-                    """Cannot create path reflection wrapper for: $originalName.
+        val wrapperType =
+            if (classProperty.type.isScalar()) {
+                wrapperFQName + "<${classProperty.type.typeFQName()}$nId>"
+            } else {
+                if (!classProperty.pathReflection) {
+                    throw BuildataCodegenException(
+                        """Cannot create path reflection wrapper for: $originalName.
                        Member element ${classProperty.name} not annotated for reflection. 
-                       Annotate ${classProperty.type.classFQName()} with @PathReflection"""
-                )
+                       Annotate ${classProperty.type.classFQName()} with @PathReflection""",
+                    )
+                }
+                wrapperFQName
             }
-            wrapperFQName
-        }
 
         indentBlock("val ${classProperty.name}: $wrapperType by lazy") {
             indentBlock(wrapperFQName, enclosingCharacter = "(") {
@@ -130,8 +135,11 @@ class PathPropertyWrapperTemplate(
         }
     }
 
-    private fun getWrapperName(type: KSType, nullable: Boolean): String {
-        return if (type.isScalar()) {
+    private fun getWrapperName(
+        type: KSType,
+        nullable: Boolean,
+    ): String =
+        if (type.isScalar()) {
             "ScalarPathReflectionWrapper"
         } else {
             if (nullable) {
@@ -140,10 +148,12 @@ class PathPropertyWrapperTemplate(
                 type.className() + "_PathReflectionWrapper"
             }
         }
-    }
 
-    private fun getWrapperFQName(type: KSType, nullable: Boolean): String {
-        return if (type.isScalar()) {
+    private fun getWrapperFQName(
+        type: KSType,
+        nullable: Boolean,
+    ): String =
+        if (type.isScalar()) {
             "ScalarPathReflectionWrapper"
         } else {
             if (nullable) {
@@ -152,40 +162,49 @@ class PathPropertyWrapperTemplate(
                 type.classFQName() + "_PathReflectionWrapper"
             }
         }
-    }
 
-    private fun getWrapperFQType(type: KSType, nullable: Boolean): String {
-        return if (type.isScalar()) {
+    private fun getWrapperFQType(
+        type: KSType,
+        nullable: Boolean,
+    ): String =
+        if (type.isScalar()) {
             getWrapperFQName(type, nullable) + "<${type.typeFQName()}>"
         } else {
             getWrapperFQName(type, nullable)
         }
-    }
 
     private fun CodeBuilder.createCollectionPropertyEntry(
         classProperty: ClassProperty,
         nullable: Boolean,
-        collectionType: CollectionType
+        collectionType: CollectionType,
     ) {
-        val defaultInitializer = when (collectionType) {
-            CollectionType.LIST -> "listOf()"
-            CollectionType.STRING -> "mapOf()"
-        }
+        val defaultInitializer =
+            when (collectionType) {
+                CollectionType.LIST -> "listOf()"
+                CollectionType.STRING -> "mapOf()"
+            }
 
-        val recorderClassImpl = when (collectionType) {
-            CollectionType.LIST -> "PathReflectionList"
-            CollectionType.STRING -> "PathReflectionMap"
-        }
+        val recorderClassImpl =
+            when (collectionType) {
+                CollectionType.LIST -> "PathReflectionList"
+                CollectionType.STRING -> "PathReflectionMap"
+            }
 
         val itemType =
-            requireNotNull(classProperty.type.innerArguments.last().type?.resolve()) { "Unable to resolve type of list ${classProperty.name} in $name" }
+            requireNotNull(
+                classProperty.type.innerArguments
+                    .last()
+                    .type
+                    ?.resolve(),
+            ) { "Unable to resolve type of list ${classProperty.name} in $name" }
 
         val itemNId = nullableIdentifier(nullable)
-        val defaultInitialization = if (nullable) {
-            " ?: $defaultInitializer"
-        } else {
-            ""
-        }
+        val defaultInitialization =
+            if (nullable) {
+                " ?: $defaultInitializer"
+            } else {
+                ""
+            }
 
         val wrapperFQType = getWrapperFQType(itemType, true)
         indentBlock("val ${classProperty.name}: $recorderClassImpl<${itemType.typeFQName()}, $wrapperFQType> by lazy") {
@@ -200,15 +219,15 @@ class PathPropertyWrapperTemplate(
     private fun CodeBuilder.createOverrides() {
         appendDocumentation(
             """
-                @returns value stored in wrapper node. Null in case value is null or any previous element was null.
-            """.trimIndent()
+            @returns value stored in wrapper node. Null in case value is null or any previous element was null.
+            """.trimIndent(),
         )
         appendln("override fun value() = __value")
         emptyLine()
         appendDocumentation(
             """
-                @returns [io.github.virelion.buildata.path.RecordedPath] even for accessed element
-            """.trimIndent()
+            @returns [io.github.virelion.buildata.path.RecordedPath] even for accessed element
+            """.trimIndent(),
         )
         appendln("override fun path() = __path")
     }
@@ -216,10 +235,10 @@ class PathPropertyWrapperTemplate(
     private fun CodeBuilder.createExtensionWithPathMethod() {
         appendDocumentation(
             """
-                Wrap item in [io.github.virelion.buildata.path.PathReflectionWrapper]. This will treat this item as a root of accessed elements.
-                
-                @returns [io.github.virelion.buildata.path.PathReflectionWrapper] implementation for this item,
-            """.trimIndent()
+            Wrap item in [io.github.virelion.buildata.path.PathReflectionWrapper]. This will treat this item as a root of accessed elements.
+            
+            @returns [io.github.virelion.buildata.path.PathReflectionWrapper] implementation for this item,
+            """.trimIndent(),
         )
         appendln("fun $originalName.withPath() = $name(this, RecordedPath())")
     }
@@ -227,12 +246,12 @@ class PathPropertyWrapperTemplate(
     private fun CodeBuilder.createExtensionPathMethod() {
         appendDocumentation(
             """
-                Creates path builder for [io.github.virelion.buildata.path.RecordedPath] creation 
-                with [$pkg.$originalName] as data root. 
-                Value of every node will be always null.
-                
-                @returns path builder
-            """.trimIndent()
+            Creates path builder for [io.github.virelion.buildata.path.RecordedPath] creation 
+            with [$pkg.$originalName] as data root. 
+            Value of every node will be always null.
+            
+            @returns path builder
+            """.trimIndent(),
         )
         appendln("fun KClass<$originalName>.path() = $nullableWrapperName(null, RecordedPath())")
     }

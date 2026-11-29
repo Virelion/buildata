@@ -29,7 +29,11 @@ class BuilderElementProperty<T> : ReadWriteProperty<Any?, T> {
     /**
      * Sets property value.
      */
-    override fun setValue(thisRef: Any?, property: KProperty<*>, value: T) {
+    override fun setValue(
+        thisRef: Any?,
+        property: KProperty<*>,
+        value: T,
+    ) {
         initialized = true
         container = value
     }
@@ -38,7 +42,10 @@ class BuilderElementProperty<T> : ReadWriteProperty<Any?, T> {
      * @return value of the property
      * @throws UninitializedPropertyException when property is accessed before it is set
      */
-    override fun getValue(thisRef: Any?, property: KProperty<*>): T {
+    override fun getValue(
+        thisRef: Any?,
+        property: KProperty<*>,
+    ): T {
         requireInitialized(initialized, property.name)
 
         @Suppress("unchecked_cast")

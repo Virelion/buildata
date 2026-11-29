@@ -32,7 +32,7 @@ class ClassProperty(
     val buildable: Boolean,
     val pathReflection: Boolean,
     val classProperty: KSPropertyDeclaration?,
-    val constructorParameter: KSValueParameter
+    val constructorParameter: KSValueParameter,
 ) {
     val annotations: Sequence<KSAnnotation> get() {
         return constructorParameter.annotations +
@@ -48,11 +48,12 @@ class ClassProperty(
         codeBuilder.build {
             if (buildable) {
                 val builderName = type.pkg() + "." + BuilderClassTemplate.createBuilderName(type.className())
-                val elementPropName = if (nullable) {
-                    "BuilderNullableCompositeElementProperty"
-                } else {
-                    "BuilderCompositeElementProperty"
-                }
+                val elementPropName =
+                    if (nullable) {
+                        "BuilderNullableCompositeElementProperty"
+                    } else {
+                        "BuilderCompositeElementProperty"
+                    }
                 appendln("private val $backingPropName = $elementPropName<${type.classFQName()}, $builderName> { $builderName() }")
                 appendln("var $name by $backingPropName")
                 appendln("@BuildataDSL")
@@ -78,8 +79,8 @@ class ClassProperty(
         }
     }
 
-    fun generateDirectAccessLine(): String {
-        return if (buildable) {
+    fun generateDirectAccessLine(): String =
+        if (buildable) {
             if (nullable) {
                 "if($backingPropName.setToNull) null else $backingPropName.builder"
             } else {
@@ -88,5 +89,4 @@ class ClassProperty(
         } else {
             "$backingPropName.container"
         }
-    }
 }

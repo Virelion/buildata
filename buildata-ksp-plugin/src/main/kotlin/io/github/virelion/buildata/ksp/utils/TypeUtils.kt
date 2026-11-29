@@ -22,38 +22,37 @@ import io.github.virelion.buildata.ksp.extensions.className
 import io.github.virelion.buildata.ksp.utils.TypeConstants.SCALARS
 
 object TypeConstants {
-    val SCALARS = setOf(
-        "String",
-        "Unit",
-        "Boolean",
-        "Int",
-        "UInt",
-        "Long",
-        "ULong",
-        "UByte",
-        "Byte",
-        "Short",
-        "UShort",
-        "Float",
-        "Double",
-        "Any"
-    )
+    val SCALARS =
+        setOf(
+            "String",
+            "Unit",
+            "Boolean",
+            "Int",
+            "UInt",
+            "Long",
+            "ULong",
+            "UByte",
+            "Byte",
+            "Short",
+            "UShort",
+            "Float",
+            "Double",
+            "Any",
+        )
 }
 
-fun KSType.isScalar(): Boolean {
-    return this.className() in SCALARS
-}
+fun KSType.isScalar(): Boolean = this.className() in SCALARS
 
 fun nullableIdentifier(nullable: Boolean) = if (nullable) "?" else ""
 
-fun KSType.isList(): Boolean {
-    return "kotlin.collections.List" == this.classFQName()
-}
+fun KSType.isList(): Boolean = "kotlin.collections.List" == this.classFQName()
 
-fun KSType.isMap(): Boolean {
-    return "kotlin.collections.Map" == this.classFQName()
-}
+fun KSType.isMap(): Boolean = "kotlin.collections.Map" == this.classFQName()
 
-fun KSType.isMapWithStringKey(): Boolean {
-    return isMap() && this.innerArguments.first().type?.resolve()?.classFQName() == "kotlin.String"
-}
+fun KSType.isMapWithStringKey(): Boolean =
+    isMap() &&
+        this.innerArguments
+            .first()
+            .type
+            ?.resolve()
+            ?.classFQName() == "kotlin.String"

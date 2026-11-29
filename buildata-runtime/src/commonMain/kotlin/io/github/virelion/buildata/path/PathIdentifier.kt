@@ -32,7 +32,9 @@ sealed class PathIdentifier
  * KClass<Data>.path().list[2]
  * ```
  */
-data class IntIndexPathIdentifier(val index: Int) : PathIdentifier()
+data class IntIndexPathIdentifier(
+    val index: Int,
+) : PathIdentifier()
 
 /**
  * Element accessed as [String] index.
@@ -45,7 +47,9 @@ data class IntIndexPathIdentifier(val index: Int) : PathIdentifier()
  * KClass<Data>.path().map["element"]
  * ```
  */
-data class StringIndexPathIdentifier(val index: String) : PathIdentifier()
+data class StringIndexPathIdentifier(
+    val index: String,
+) : PathIdentifier()
 
 /**
  * Element accessed as [String] property name.
@@ -58,4 +62,6 @@ data class StringIndexPathIdentifier(val index: String) : PathIdentifier()
  * KClass<Data>.path().str
  * ```
  */
-data class StringNamePathIdentifier(val name: String) : PathIdentifier()
+data class StringNamePathIdentifier(
+    val name: String,
+) : PathIdentifier()

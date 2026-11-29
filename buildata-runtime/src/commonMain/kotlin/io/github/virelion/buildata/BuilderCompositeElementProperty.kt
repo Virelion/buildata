@@ -24,7 +24,7 @@ import kotlin.reflect.KProperty
  * @param builderProvider builder provider
  */
 class BuilderCompositeElementProperty<T : Any, B : Builder<T>>(
-    val builderProvider: () -> B
+    val builderProvider: () -> B,
 ) : ReadWriteProperty<Any?, T> {
     var initialized = false
         private set
@@ -41,7 +41,11 @@ class BuilderCompositeElementProperty<T : Any, B : Builder<T>>(
     /**
      * Sets property value.
      */
-    override fun setValue(thisRef: Any?, property: KProperty<*>, value: T) {
+    override fun setValue(
+        thisRef: Any?,
+        property: KProperty<*>,
+        value: T,
+    ) {
         initialized = true
         builder.populateWith(value)
     }
@@ -50,7 +54,10 @@ class BuilderCompositeElementProperty<T : Any, B : Builder<T>>(
      * @return value of the property
      * @throws UninitializedPropertyException when property is accessed before it is set
      */
-    override fun getValue(thisRef: Any?, property: KProperty<*>): T {
+    override fun getValue(
+        thisRef: Any?,
+        property: KProperty<*>,
+    ): T {
         requireInitialized(initialized, property.name)
 
         return builder.build()

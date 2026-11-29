@@ -21,7 +21,7 @@ import io.github.virelion.buildata.ksp.extensions.classFQName
 
 @JvmInline
 value class StringNamePathIdentifier(
-    private val classProperty: ClassProperty
+    private val classProperty: ClassProperty,
 ) {
     companion object {
         val PATH_ELEMENT_NAME_FQNAME = "io.github.virelion.buildata.path.PathElementName"
@@ -29,14 +29,13 @@ value class StringNamePathIdentifier(
         val JACKSON_ALIAS = "com.fasterxml.jackson.annotation.JsonAlias"
     }
 
-    fun getPropertyName(): String {
-        return getAnnotatedName() ?: classProperty.name
-    }
+    fun getPropertyName(): String = getAnnotatedName() ?: classProperty.name
 
     private fun getAnnotatedName(): String? {
-        val propertyAnnotations = classProperty.annotations
-            .map { it.annotationType.resolve().classFQName() to it }
-            .toMap()
+        val propertyAnnotations =
+            classProperty.annotations
+                .map { it.annotationType.resolve().classFQName() to it }
+                .toMap()
 
         propertyAnnotations[PATH_ELEMENT_NAME_FQNAME]?.apply { return getFirstParamOfAnnotationAsString() }
         propertyAnnotations[KOTLINX_SERIALIZATION_SERIAL_NAME]?.apply { return getFirstParamOfAnnotationAsString() }
@@ -45,15 +44,10 @@ value class StringNamePathIdentifier(
         return null
     }
 
-    private fun KSAnnotation.getFirstParamOfAnnotationAsString(): String? {
-        return arguments.firstOrNull()?.value as? String
-    }
+    private fun KSAnnotation.getFirstParamOfAnnotationAsString(): String? = arguments.firstOrNull()?.value as? String
 
-    private fun KSAnnotation.getFirstListElementOfAnnotationAsString(): String? {
-        return (arguments.firstOrNull()?.value as? List<String>)?.firstOrNull()
-    }
+    private fun KSAnnotation.getFirstListElementOfAnnotationAsString(): String? =
+        (arguments.firstOrNull()?.value as? List<String>)?.firstOrNull()
 
-    override fun toString(): String {
-        return """StringNamePathIdentifier("${getPropertyName()}")"""
-    }
+    override fun toString(): String = """StringNamePathIdentifier("${getPropertyName()}")"""
 }

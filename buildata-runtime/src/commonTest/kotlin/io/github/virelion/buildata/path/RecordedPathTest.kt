@@ -22,9 +22,10 @@ import kotlin.test.assertTrue
 
 class RecordedPathTest {
     private val parser = RecordedPath.Parser
+
     private fun assertPathEquals(
         expected: String,
-        actual: RecordedPath
+        actual: RecordedPath,
     ) {
         assertEquals(expected, actual.jsonPath)
     }
@@ -50,7 +51,7 @@ class RecordedPathTest {
     fun doubleStringNameIdentifier() {
         assertPathEquals(
             "$.StringNamedElement1.StringNamedElement2",
-            parser.parse("$.StringNamedElement1.StringNamedElement2")
+            parser.parse("$.StringNamedElement1.StringNamedElement2"),
         )
     }
 
