@@ -22,10 +22,9 @@ import com.google.devtools.ksp.processing.SymbolProcessorProvider
 
 @AutoService(SymbolProcessorProvider::class)
 class BuildataSymbolProcessorProvider : SymbolProcessorProvider {
-    override fun create(environment: SymbolProcessorEnvironment): SymbolProcessor {
-        return BuildataSymbolProcessor(
+    override fun create(environment: SymbolProcessorEnvironment): SymbolProcessor =
+        BuildataSymbolProcessor(
             environment.logger,
-            environment.codeGenerator
+            environment.codeGenerator,
         )
-    }
 }

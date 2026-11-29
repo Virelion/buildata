@@ -24,33 +24,34 @@ internal class BuilderClassTemplate(
     override val source: KSFile,
     override val pkg: String,
     val originalName: String,
-    val properties: List<ClassProperty>
+    val properties: List<ClassProperty>,
 ) : GeneratedFileTemplate {
     private val propertiesWithDefault = properties.filter { it.hasDefaultValue }
     private val propertiesWithoutDefault = properties.filter { !it.hasDefaultValue }
 
-    private val propertiesDocumentation = buildString {
-        if (propertiesWithoutDefault.isNotEmpty()) {
-            appendLine()
-            appendLine("__Required elements__: ")
-            propertiesWithoutDefault.forEach {
-                appendLine("- ${it.name}: ${it.type.typeForDocumentation()}")
+    private val propertiesDocumentation =
+        buildString {
+            if (propertiesWithoutDefault.isNotEmpty()) {
+                appendLine()
+                appendLine("__Required elements__: ")
+                propertiesWithoutDefault.forEach {
+                    appendLine("- ${it.name}: ${it.type.typeForDocumentation()}")
+                }
+            }
+            if (propertiesWithDefault.isNotEmpty()) {
+                appendLine()
+                appendLine("__Optional elements__:")
+                propertiesWithDefault.forEach {
+                    appendLine("- ${it.name}: ${it.type.typeForDocumentation()}")
+                }
             }
         }
-        if (propertiesWithDefault.isNotEmpty()) {
-            appendLine()
-            appendLine("__Optional elements__:")
-            propertiesWithDefault.forEach {
-                appendLine("- ${it.name}: ${it.type.typeForDocumentation()}")
-            }
-        }
-    }
 
     val builderName = createBuilderName(originalName)
     override val name get() = builderName
 
-    override fun generateCode(codeBuilder: CodeBuilder): String {
-        return codeBuilder.build {
+    override fun generateCode(codeBuilder: CodeBuilder): String =
+        codeBuilder.build {
             appendln("package $pkg")
             emptyLine()
             imports.forEach {
@@ -65,7 +66,6 @@ internal class BuilderClassTemplate(
             emptyLine()
             generateBuilderClass()
         }
-    }
 
     fun CodeBuilder.generateClassBuilderExtension() {
         appendDocumentation("Create builder for [$originalName]")
@@ -79,10 +79,10 @@ internal class BuilderClassTemplate(
             "Construct [$originalName] using builder DSL.",
             propertiesDocumentation,
             """
-                @param builder DSL lambda
-                @throws [io.gihtub.virelion.buildata.UninitializedPropertyException] when any required property is not set
-                @return [$originalName] 
-            """.trimIndent()
+            @param builder DSL lambda
+            @throws [io.gihtub.virelion.buildata.UninitializedPropertyException] when any required property is not set
+            @return [$originalName] 
+            """.trimIndent(),
         )
         appendln("@BuildataDSL")
         appendln("fun KClass<$originalName>.build(")
@@ -101,9 +101,9 @@ internal class BuilderClassTemplate(
             "Invoke [$originalName] building DSL",
             propertiesDocumentation,
             """
-                @param builder DSL lambda
-                @throws [io.gihtub.virelion.buildata.UninitializedPropertyException] when any required property is not set
-            """.trimIndent()
+            @param builder DSL lambda
+            @throws [io.gihtub.virelion.buildata.UninitializedPropertyException] when any required property is not set
+            """.trimIndent(),
         )
         appendln("@BuildataDSL")
         appendln("operator fun $builderName.invoke(")
@@ -120,7 +120,7 @@ internal class BuilderClassTemplate(
     fun CodeBuilder.generateBuilderClass() {
         appendDocumentation(
             "Builder for [$originalName]",
-            propertiesDocumentation
+            propertiesDocumentation,
         )
         appendln("@BuildataDSL")
         indentBlock("class $builderName() : Builder<$originalName>, StringAccessible") {
@@ -139,11 +139,11 @@ internal class BuilderClassTemplate(
     fun CodeBuilder.generateBuildFunction() {
         appendDocumentation(
             """
-                Build [$originalName] object
-                
-                @return data object 
-                @throws [io.gihtub.virelion.buildata.UninitializedPropertyException] when any required property is not set
-            """.trimIndent()
+            Build [$originalName] object
+            
+            @return data object 
+            @throws [io.gihtub.virelion.buildata.UninitializedPropertyException] when any required property is not set
+            """.trimIndent(),
         )
         indentBlock("override fun build(): $originalName") {
             indentBlock("var result = $originalName", separator = "", enclosingCharacter = "(") {
@@ -174,10 +174,10 @@ internal class BuilderClassTemplate(
     fun CodeBuilder.generateBuilderPopulateWithFunction() {
         appendDocumentation(
             """
-                Sets all builder properties from source object.
-                
-                @param source object that will populate builder.
-            """.trimIndent()
+            Sets all builder properties from source object.
+            
+            @param source object that will populate builder.
+            """.trimIndent(),
         )
         indentBlock("override fun populateWith(source: $originalName)") {
             indentBlock("source.let") {
@@ -195,7 +195,7 @@ internal class BuilderClassTemplate(
             
             @param key element name
             @returns element, elements builder or null if not set
-            """.trimIndent()
+            """.trimIndent(),
         )
         indentBlock("override fun accessElement(key: String): Any?") {
             indentBlock("return when(key)") {
@@ -209,15 +209,14 @@ internal class BuilderClassTemplate(
     }
 
     companion object {
-        val imports: List<String> = listOf(
-            "io.github.virelion.buildata.*",
-            "io.github.virelion.buildata.access.MissingPropertyException",
-            "io.github.virelion.buildata.access.StringAccessible",
-            "kotlin.reflect.KClass"
-        ).sorted()
+        val imports: List<String> =
+            listOf(
+                "io.github.virelion.buildata.*",
+                "io.github.virelion.buildata.access.MissingPropertyException",
+                "io.github.virelion.buildata.access.StringAccessible",
+                "kotlin.reflect.KClass",
+            ).sorted()
 
-        fun createBuilderName(name: String): String {
-            return "${name}_Builder"
-        }
+        fun createBuilderName(name: String): String = "${name}_Builder"
     }
 }

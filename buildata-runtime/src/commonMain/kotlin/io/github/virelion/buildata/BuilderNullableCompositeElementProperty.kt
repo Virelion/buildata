@@ -24,7 +24,7 @@ import kotlin.reflect.KProperty
  * @param builderProvider builder provider
  */
 class BuilderNullableCompositeElementProperty<T : Any, B : Builder<T>>(
-    val builderProvider: () -> B
+    val builderProvider: () -> B,
 ) : ReadWriteProperty<Any?, T?> {
     var setToNull = false
     var initialized = false
@@ -43,7 +43,11 @@ class BuilderNullableCompositeElementProperty<T : Any, B : Builder<T>>(
     /**
      * Sets property value.
      */
-    override fun setValue(thisRef: Any?, property: KProperty<*>, value: T?) {
+    override fun setValue(
+        thisRef: Any?,
+        property: KProperty<*>,
+        value: T?,
+    ) {
         initialized = true
         setToNull = value == null
         if (value != null) {
@@ -57,7 +61,10 @@ class BuilderNullableCompositeElementProperty<T : Any, B : Builder<T>>(
      * @return value of the property
      * @throws UninitializedPropertyException when property is accessed before it is set
      */
-    override fun getValue(thisRef: Any?, property: KProperty<*>): T? {
+    override fun getValue(
+        thisRef: Any?,
+        property: KProperty<*>,
+    ): T? {
         requireInitialized(initialized, property.name)
 
         return if (setToNull) {

@@ -24,16 +24,18 @@ fun hasAndroidSdk(project: org.gradle.api.Project): Boolean {
     val localProps = project.rootProject.file("local.properties")
     if (localProps.exists()) {
         val props = project.rootProject.extensions.extraProperties
-        val sdkDir = localProps.bufferedReader().useLines { lines ->
-            lines.find { it.startsWith("sdk.dir=") }?.substringAfter("sdk.dir=")?.trim()
-        }
+        val sdkDir =
+            localProps.bufferedReader().useLines { lines ->
+                lines.find { it.startsWith("sdk.dir=") }?.substringAfter("sdk.dir=")?.trim()
+            }
         if (!sdkDir.isNullOrEmpty()) return true
     }
     return System.getenv("ANDROID_HOME") != null
 }
 
-val androidEnabled = hasAndroidSdk(project)
-    .also { if (!it) logger.error("Android is not enabled for project ANDROID_HOME is empty") }
+val androidEnabled =
+    hasAndroidSdk(project)
+        .also { if (!it) logger.error("Android is not enabled for project ANDROID_HOME is empty") }
 
 repositories {
     mavenLocal()
@@ -72,12 +74,13 @@ kotlin {
     iosArm64()
     iosSimulatorArm64()
 
-    val mainHostPublications = buildList {
-        addAll(listOf(jvm(), js()).map { it.name })
-        add("kotlinMultiplatform")
-        add("metadata")
-        // Android variant publication names are resolved dynamically at publish time.
-    }
+    val mainHostPublications =
+        buildList {
+            addAll(listOf(jvm(), js()).map { it.name })
+            add("kotlinMultiplatform")
+            add("metadata")
+            // Android variant publication names are resolved dynamically at publish time.
+        }
 
     publicationsFromMainHost = mainHostPublications
 
@@ -105,7 +108,8 @@ publishing {
     publications {
         matching { it.name in publicationsFromMainHost }.all {
             val targetPublication = this@all
-            tasks.withType<AbstractPublishToMaven>()
+            tasks
+                .withType<AbstractPublishToMaven>()
                 .matching { it.publication == targetPublication }
                 .configureEach { onlyIf { findProperty("isMainHost") == "true" } }
         }
@@ -114,13 +118,19 @@ publishing {
 
 tasks {
     withType<org.jetbrains.dokka.gradle.DokkaTask>().configureEach {
-        outputDirectory.set(layout.buildDirectory.file("javadoc").get().asFile)
+        outputDirectory.set(
+            layout.buildDirectory
+                .file("javadoc")
+                .get()
+                .asFile,
+        )
     }
 
-    val javadocJar = register<org.gradle.jvm.tasks.Jar>("javadocJar") {
-        archiveClassifier.set("javadoc")
-        from(layout.buildDirectory.file("javadoc"))
-    }
+    val javadocJar =
+        register<org.gradle.jvm.tasks.Jar>("javadocJar") {
+            archiveClassifier.set("javadoc")
+            from(layout.buildDirectory.file("javadoc"))
+        }
 
     artifacts {
         archives(javadocJar)

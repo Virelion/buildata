@@ -22,12 +22,12 @@ import io.github.virelion.buildata.ksp.utils.CodeBuilder
 class AccessorExtensionsTemplate(
     override val source: KSFile,
     override val pkg: String,
-    val originalName: String
+    val originalName: String,
 ) : GeneratedFileTemplate {
     override val name: String get() = "${originalName}_AccessorExtension"
 
-    override fun generateCode(codeBuilder: CodeBuilder): String {
-        return codeBuilder.build {
+    override fun generateCode(codeBuilder: CodeBuilder): String =
+        codeBuilder.build {
             appendln("package $pkg")
             emptyLine()
             imports.forEach {
@@ -36,13 +36,12 @@ class AccessorExtensionsTemplate(
             emptyLine()
             createAccessorExtensionProperty()
         }
-    }
 
     private fun CodeBuilder.createAccessorExtensionProperty() {
         appendDocumentation(
             """
-                Accessor that allows for dynamic access (via property name or path) to properties and values.
-            """.trimIndent()
+            Accessor that allows for dynamic access (via property name or path) to properties and values.
+            """.trimIndent(),
         )
         appendln("val $originalName.dynamicAccessor: DynamicAccessor get() =")
         indent {
@@ -51,8 +50,9 @@ class AccessorExtensionsTemplate(
     }
 
     companion object {
-        val imports: List<String> = listOf(
-            "io.github.virelion.buildata.access.*"
-        ).sorted()
+        val imports: List<String> =
+            listOf(
+                "io.github.virelion.buildata.access.*",
+            ).sorted()
     }
 }

@@ -18,7 +18,7 @@ package io.github.virelion.buildata.access
 
 class MissingPropertyException(
     val pathElement: String,
-    val className: String
+    val className: String,
 ) : Exception(
-    "Cannot access $pathElement in $className"
-)
+        "Cannot access $pathElement in $className",
+    )

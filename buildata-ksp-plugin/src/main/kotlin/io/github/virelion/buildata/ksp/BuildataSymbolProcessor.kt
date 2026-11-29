@@ -27,9 +27,8 @@ import io.github.virelion.buildata.ksp.extensions.printableFqName
 
 class BuildataSymbolProcessor(
     val logger: KSPLogger,
-    val codeGenerator: CodeGenerator
+    val codeGenerator: CodeGenerator,
 ) : SymbolProcessor {
-
     override fun finish() {
         logger.info("BuildataSymbolProcessor codegeneration finished")
     }
@@ -40,20 +39,23 @@ class BuildataSymbolProcessor(
         val streamer = PackageStreamer(codeGenerator)
 
         // Stream Buildable code-generated classes
-        val buildableAnnotated = resolver
-            .getSymbolsWithAnnotation(BUILDABLE_FQNAME)
-            .filterIsInstance<KSClassDeclaration>()
-            .toList()
+        val buildableAnnotated =
+            resolver
+                .getSymbolsWithAnnotation(BUILDABLE_FQNAME)
+                .filterIsInstance<KSClassDeclaration>()
+                .toList()
 
-        val pathReflectionAnnotated = resolver
-            .getSymbolsWithAnnotation(PATH_REFLECTION_FQNAME)
-            .filterIsInstance<KSClassDeclaration>()
-            .toList()
+        val pathReflectionAnnotated =
+            resolver
+                .getSymbolsWithAnnotation(PATH_REFLECTION_FQNAME)
+                .filterIsInstance<KSClassDeclaration>()
+                .toList()
 
-        val annotatedClasses = AnnotatedClasses(
-            buildableAnnotated.map { it.printableFqName }.toSet(),
-            pathReflectionAnnotated.map { it.printableFqName }.toSet()
-        )
+        val annotatedClasses =
+            AnnotatedClasses(
+                buildableAnnotated.map { it.printableFqName }.toSet(),
+                pathReflectionAnnotated.map { it.printableFqName }.toSet(),
+            )
 
         val classProcessor = KSClassDeclarationProcessor(logger, annotatedClasses)
 
@@ -72,8 +74,7 @@ class BuildataSymbolProcessor(
                 filterIsInstance<KSClassDeclaration>()
                     .map {
                         classProcessor.processAccessorClasses(it)
-                    }
-                    .forEach(streamer::consume)
+                    }.forEach(streamer::consume)
             }
 
         return listOf()

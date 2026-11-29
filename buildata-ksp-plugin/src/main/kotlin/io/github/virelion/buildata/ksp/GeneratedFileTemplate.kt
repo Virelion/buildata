@@ -22,5 +22,6 @@ interface GeneratedFileTemplate {
     val source: KSFile
     val pkg: String
     val name: String
+
     fun generateCode(codeBuilder: CodeBuilder): String
 }

@@ -1,6 +1,8 @@
 package io.github.virelion.buildata.ksp.utils
 
-class CodeBuilder(private val indentationDelta: String = "    ") {
+class CodeBuilder(
+    private val indentationDelta: String = "    ",
+) {
     val builder = StringBuilder()
     private var indentation = ""
 
@@ -8,9 +10,10 @@ class CodeBuilder(private val indentationDelta: String = "    ") {
         set(value) {
             field = value
 
-            indentation = buildString {
-                repeat(value) { append(indentationDelta) }
-            }
+            indentation =
+                buildString {
+                    repeat(value) { append(indentationDelta) }
+                }
         }
 
     fun appendln(line: String?) {
@@ -25,15 +28,12 @@ class CodeBuilder(private val indentationDelta: String = "    ") {
         }
     }
 
-    fun appendDocumentation(
-        vararg commentBlocks: String
-    ) {
+    fun appendDocumentation(vararg commentBlocks: String) {
         appendln("/**")
         commentBlocks
             .flatMap {
                 it.split("\n")
-            }
-            .forEach {
+            }.forEach {
                 builder.appendLine("$indentation * $it")
             }
         builder.appendLine("$indentation */")
@@ -52,7 +52,7 @@ class CodeBuilder(private val indentationDelta: String = "    ") {
         enclosingCharacter: String = "{",
         separator: String = " ",
         sufix: String = "",
-        block: CodeBuilder.() -> Unit
+        block: CodeBuilder.() -> Unit,
     ) {
         appendln(openingLine.trim() + separator + enclosingCharacter)
         indent++
@@ -66,9 +66,7 @@ class CodeBuilder(private val indentationDelta: String = "    ") {
         return toString()
     }
 
-    override fun toString(): String {
-        return builder.toString()
-    }
+    override fun toString(): String = builder.toString()
 
     companion object {
         val REVERSE_ENCLOSING_CHARACTER =
@@ -77,7 +75,7 @@ class CodeBuilder(private val indentationDelta: String = "    ") {
                 "[" to "]",
                 "(" to ")",
                 "<" to ">",
-                "" to ""
+                "" to "",
             )
     }
 }

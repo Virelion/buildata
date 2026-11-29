@@ -23,15 +23,21 @@ import kotlin.jvm.JvmInline
  * Elements are ordered as they were accessed: first element accessed is first element of collection, etc.
  */
 @JvmInline
-value class RecordedPath(val path: List<PathIdentifier> = listOf()) {
+value class RecordedPath(
+    val path: List<PathIdentifier> = listOf(),
+) {
     object Parser {
         private val NO_TOKEN = 0.toChar()
 
-        private fun createPathIdentifierOutOfToken(token: Char, identifier: String): PathIdentifier {
-            return when (token) {
+        private fun createPathIdentifierOutOfToken(
+            token: Char,
+            identifier: String,
+        ): PathIdentifier =
+            when (token) {
                 '.' -> StringNamePathIdentifier(identifier)
                 '[' -> {
-                    identifier.toIntOrNull()
+                    identifier
+                        .toIntOrNull()
                         ?.let { IntIndexPathIdentifier(it) }
                         ?: identifier
                             .removeSurrounding("'")
@@ -40,18 +46,20 @@ value class RecordedPath(val path: List<PathIdentifier> = listOf()) {
                 }
                 else -> throw IllegalArgumentException("Unrecognized token $token")
             }
-        }
 
         fun parse(path: String): RecordedPath {
             if (path.trim() == "" || path.trim() == "$") return RecordedPath(listOf())
 
-            val preparedPath = path.removePrefix("$").let {
-                if (!(it.startsWith(".") || it.startsWith("["))) {
-                    ".$it"
-                } else {
-                    it
-                }
-            }.trim()
+            val preparedPath =
+                path
+                    .removePrefix("$")
+                    .let {
+                        if (!(it.startsWith(".") || it.startsWith("["))) {
+                            ".$it"
+                        } else {
+                            it
+                        }
+                    }.trim()
             val iterator = preparedPath.iterator()
 
             val identifiers = mutableListOf<PathIdentifier>()
@@ -84,9 +92,7 @@ value class RecordedPath(val path: List<PathIdentifier> = listOf()) {
         }
     }
 
-    operator fun plus(identifier: PathIdentifier): RecordedPath {
-        return RecordedPath(path + identifier)
-    }
+    operator fun plus(identifier: PathIdentifier): RecordedPath = RecordedPath(path + identifier)
 
     val jsonPath: String get() {
         val builder = StringBuilder()

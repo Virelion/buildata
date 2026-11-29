@@ -21,7 +21,7 @@ import io.github.virelion.buildata.ksp.utils.CodeBuilder
 import java.io.OutputStreamWriter
 
 internal class PackageStreamer(
-    private val codeGenerator: CodeGenerator
+    private val codeGenerator: CodeGenerator,
 ) {
     fun consume(template: GeneratedFileTemplate) {
         codeGenerator.createNewFile(Dependencies(aggregating = true), template.pkg, template.name, "kt").use { output ->
