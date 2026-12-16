@@ -12,7 +12,7 @@ repositories {
 dependencies {
     implementation(project(":buildata-runtime"))
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
-    implementation("com.fasterxml.jackson.core:jackson-databind:2.23.0")
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.23.1")
     testImplementation(kotlin("test-junit"))
 
     add("ksp", project(":buildata-ksp-plugin"))
